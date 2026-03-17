@@ -46,6 +46,19 @@ mvn clean package -DskipTests
 docker-compose up
 ```
 
+## Migration Notes
+
+This project was rewritten from Python (FastAPI + SQLAlchemy + APScheduler) to Java 21 + Spring Boot 3.4.x.
+
+| Item | Before (Python) | After (Java) |
+|------|----------------|-------------|
+| Port | 8000 | **8080** |
+| DB migrations | Alembic | **Flyway** |
+| Kafka client | confluent-kafka | **spring-kafka** |
+| HTTP client | httpx (async) | **WebFlux WebClient** |
+| Scheduler | APScheduler | **@Scheduled** |
+| Build | pip / pyproject.toml | **Maven (pom.xml)** |
+
 ## Configuration
 
 Key environment variables:
