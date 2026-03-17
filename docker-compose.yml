@@ -83,7 +83,7 @@ services:
     depends_on:
       - kafka
     ports:
-      - "8080:8080"
+      - "8090:8080"
     environment:
       KAFKA_CLUSTERS_0_NAME: finlens-local
       KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:29092
@@ -102,13 +102,13 @@ services:
       kafka:
         condition: service_healthy
     ports:
-      - "8000:8000"
+      - "8080:8080"
     environment:
-      DATABASE_URL: postgresql+psycopg2://finlens:finlens@timescaledb:5432/finlens
-      ASYNC_DATABASE_URL: postgresql+asyncpg://finlens:finlens@timescaledb:5432/finlens
+      DATABASE_URL: jdbc:postgresql://timescaledb:5432/finlens
+      DB_USERNAME: finlens
+      DB_PASSWORD: finlens
       KAFKA_BOOTSTRAP_SERVERS: kafka:29092
-      APP_ENV: production
-      LOG_LEVEL: INFO
+      SPRING_PROFILES_ACTIVE: production
     restart: unless-stopped
 
 volumes:

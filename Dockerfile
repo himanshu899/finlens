@@ -1,21 +1,14 @@
-FROM python:3.11-slim
+# Build stage
+FROM maven:3.9-eclipse-temurin-21-alpine AS build
+WORKDIR /build
+COPY pom.xml .
+RUN mvn dependency:go-offline -q
+COPY src/ src/
+RUN mvn package -DskipTests -q
 
+# Runtime stage
+FROM eclipse-temurin:21-jre-alpine AS runtime
 WORKDIR /app
-
-# Install system dependencies
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    gcc \
-    libpq-dev \
-    && rm -rf /var/lib/apt/lists/*
-
-# Install Python dependencies
-COPY pyproject.toml .
-RUN pip install --no-cache-dir -e ".[dev]"
-
-# Copy application code
-COPY market_data/ market_data/
-COPY alembic/ alembic/
-COPY alembic.ini .
-
-# Run Alembic migrations then start the service
-CMD ["sh", "-c", "alembic upgrade head && uvicorn market_data.main:app --host 0.0.0.0 --port 8000"]
+COPY --from=build /build/target/market-data-*.jar app.jar
+EXPOSE 8080
+ENTRYPOINT ["java", "-jar", "app.jar"]
